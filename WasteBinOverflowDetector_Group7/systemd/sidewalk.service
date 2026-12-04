@@ -1,0 +1,27 @@
+[Unit]
+Description=Sidewalk inspection camera and detection service
+Wants=gpsd.socket mariadb.service mosquitto.service sidewalk-gpio.service
+After=gpsd.socket mariadb.service mosquitto.service sidewalk-gpio.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+StateDirectory=sidewalk
+StateDirectoryMode=0750
+WorkingDirectory=/var/lib/sidewalk
+ExecStart=/opt/sidewalk/sidewalk --store-detections
+KillMode=mixed
+TimeoutStopSec=90
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=73
+NoNewPrivileges=yes
+UMask=0027
+StandardOutput=journal
+StandardError=journal
+LogNamespace=sidewalk
+
+[Install]
+WantedBy=multi-user.target

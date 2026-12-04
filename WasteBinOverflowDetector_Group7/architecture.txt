@@ -1,0 +1,77 @@
+SIDEWALK INSPECTION | Middleware and data flow
+=============================================
+
+MQTT control flow on the Raspberry Pi
+-------------------------------------
+
+ [Slide switch BCM23] --+
+ [Push button BCM24] ---+--> [sidewalk_gpio] --> [Mosquitto] --> [sidewalk]
+                             GPIO + debounce   127.0.0.1:1883  state machine
+ [Red LED BCM16] <------+
+ [Buzzer BCM25] <-------+--- [sidewalk_gpio] <-- [Mosquitto] <-- [sidewalk]
+     GPIO outputs             executes commands                  publishes commands
+
+ The broker carries control messages on these topics:
+
+   sidewalk/input/request   sidewalk -> GPIO bridge   request current mode
+   sidewalk/input/mode      GPIO bridge -> sidewalk   record, recognize, offline
+   sidewalk/input/button    GPIO bridge -> sidewalk   debounced press
+   sidewalk/output          sidewalk -> GPIO bridge   blink, beep, or off
+
+ Mosquitto retains switch state. Startup waits for a fresh switch reply.
+ Button events and output commands are live messages. The bridge generates
+ the LED blink and buzzer tone locally. A switch change stops the active
+ mode before the app returns to ready in the newly selected mode.
+
+
+Capture, inference, and persistence on the Raspberry Pi
+-------------------------------------------------------
+
+                                            [GPS receiver]
+                                                  |
+                                            serial position data
+                                                  v
+                                               [gpsd]
+                                                  |
+                                          TCP loopback :2947
+                                                  v
+ [IMX708 camera] --> [rpicam-vid] --> [sidewalk: NCNN detector + GPS cache]
+                      640 x 640                 |
+                      center crop               | qualifying detection
+                      5 FPS MJPEG               v
+                                        [Bounded storage queue]
+                                                  |
+                                            one transaction
+                                                  v
+                                             [MariaDB]
+                                      detection_events (metadata)
+                                      detection_boxes  (coordinates)
+                                      detection_images (annotated JPEG)
+
+ In recognition mode, the frame reader keeps the newest complete JPEG.
+ At frame receipt, sidewalk snapshots the latest valid GPS fix if it is
+ at most 3 seconds old. Detections at confidence >= 0.50 can enter the
+ storage queue, subject to a 5-second cooldown. Missing fixes yield NULL
+ GPS fields; the image and detection still go to MariaDB.
+
+ In recording mode, sidewalk starts rpicam-vid with the H.264 encoder:
+ [IMX708] --> [rpicam-vid: 640 x 640, 15 FPS] --> [~/Videos: finalized MP4]
+
+
+Web review and map
+------------------
+
+ [Browser] <-- HTTP --> [Node.js / Express] <-- SQL / Unix socket --> [MariaDB]
+     |
+     +-- Maps JavaScript API --> [Google Maps]
+     +-- User opens link ------> [City of Hamilton reporting page]
+
+ The map reads date-filtered GPS detections through map_detections.
+ The records table reads all events, with boxes and evidence. Review and
+ delete actions update the event's status or deletion timestamp. The map
+ hides records without coordinates, incorrect records, and deleted records.
+
+ systemd starts Mosquitto, the GPIO bridge, and sidewalk. Camera and bridge
+ logs go to the persistent sidewalk journal. Hardware control, recording,
+ inference, GPS, and database storage use local connections. The Google
+ basemap is loaded separately by the browser.

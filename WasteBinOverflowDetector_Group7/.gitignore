@@ -1,0 +1,7 @@
+/build/
+/detections-*/
+/webapp/node_modules/
+/webapp/.env
+/webapp/.env.*
+!/webapp/.env.example
+/webapp/.db.env
