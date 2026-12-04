@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Review GPS-tagged overflowing-bin detections.">
+  <title>Overflowing Garbage Bin Map</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand"><span class="brand-icon" aria-hidden="true">◎</span> Overflowing Garbage Bin Map</h1>
+  </header>
+  <main>
+    <p class="intro">Review overflowing-bin detections and the images that triggered them.</p>
+    <form id="filters" class="filters">
+      <label>From <input id="from" name="from" type="datetime-local" required></label>
+      <label>To <input id="to" name="to" type="datetime-local" required></label>
+      <button class="primary" type="submit">Apply range</button>
+      <button class="secondary" type="button" id="recent">Last 7 days</button>
+      <span id="zone" class="zone"></span>
+    </form>
+    <p class="error" id="error" role="alert" hidden></p>
+    <div class="workspace">
+      <section class="map-panel" aria-label="Detection locations">
+        <div class="panel-heading"><h2>Locations</h2><span id="map-count"></span></div>
+        <div class="map-wrap">
+          <div id="map"></div>
+          <div id="map-message" role="status">Loading the map…</div>
+        </div>
+        <ul class="map-legend" aria-label="Pin confidence bands">
+          <li><span class="band-low" aria-hidden="true"></span>Low · 50% to &lt;70%</li>
+          <li><span class="band-medium" aria-hidden="true"></span>Medium · 70% to &lt;85%</li>
+          <li><span class="band-high" aria-hidden="true"></span>High · 85% to 100%</li>
+        </ul>
+      </section>
+      <section class="results-panel" aria-labelledby="results-heading">
+        <div class="panel-heading"><h2 id="results-heading">Detections</h2><span id="count" aria-live="polite"></span></div>
+        <p class="empty" id="empty" hidden>No detections in this time range.</p>
+        <ul id="results"></ul>
+        <button type="button" id="more" class="secondary" hidden>Load more</button>
+      </section>
+    </div>
+  </main>
+  <footer class="app-footer"><a href="/detections.html">Detection records</a></footer>
+  <dialog id="details" aria-labelledby="detail-title">
+    <header class="panel-heading">
+      <h2 id="detail-title">Detection details</h2>
+      <button id="close" type="button" class="secondary">Close</button>
+    </header>
+    <div class="detail-body">
+      <img id="evidence" alt="Annotated detection evidence" width="640" height="640">
+      <p id="image-error" class="error" hidden>The evidence image is unavailable.</p>
+      <dl id="metadata"></dl>
+      <p id="review-error" class="error" role="alert" hidden></p>
+      <div class="detail-actions">
+        <button id="incorrect" type="button" class="danger">Mark incorrect</button>
+        <a class="secondary report-link" href="https://services.my.hamilton.ca/reportaproblem/"
+           target="_blank" rel="noopener noreferrer">Report to City of Hamilton</a>
+      </div>
+      <div id="confirmation" hidden>
+        <p>Remove this detection from the map? Its record will remain in the database.</p>
+        <button id="confirm" type="button" class="danger">Confirm incorrect</button>
+        <button id="cancel" type="button" class="secondary">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

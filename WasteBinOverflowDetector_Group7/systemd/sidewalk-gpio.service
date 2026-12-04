@@ -1,0 +1,20 @@
+[Unit]
+Description=Sidewalk GPIO to MQTT bridge
+Wants=mosquitto.service
+After=mosquitto.service
+PartOf=sidewalk.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=admin
+Group=admin
+ExecStart=/opt/sidewalk/sidewalk_gpio
+Restart=on-failure
+RestartSec=3
+RestartPreventExitStatus=73
+NoNewPrivileges=yes
+UMask=0027
+StandardOutput=journal
+StandardError=journal
+LogNamespace=sidewalk
