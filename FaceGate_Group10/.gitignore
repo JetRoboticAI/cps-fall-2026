@@ -1,0 +1,15 @@
+.venv/
+.broker/
+data/
+models/
+__pycache__/
+.pytest_cache/
+*.pyc
+static/vendor/
+artifacts/
+
+.servo/
+.lgd-*
+.env
+*.sqlite*
+*.log

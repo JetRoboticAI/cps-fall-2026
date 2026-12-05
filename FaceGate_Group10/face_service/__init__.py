@@ -1,0 +1,1 @@
+"""Local face recognition service."""

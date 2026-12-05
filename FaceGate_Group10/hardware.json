@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "servo_pin": 18,
+  "buzzer_pin": 23,
+  "closed_pulse_us": 1000,
+  "open_pulse_us": 2000,
+  "hold_seconds": 2,
+  "short_beep_seconds": 0.12,
+  "beep_gap_seconds": 0.12,
+  "long_beep_seconds": 0.8
+}
